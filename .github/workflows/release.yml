@@ -29,8 +29,6 @@
 # FAILS before creating the immutable Release if it is not, so a missing/misconfigured
 # secret can never ship an unsigned release unnoticed. A publish=false smoke test still
 # runs to completion UNSIGNED with a ::warning:: (it creates no Release).
-#
-# Verify a download with `gh attestation verify <zip> --repo P4suta/keep-pressing`.
 name: Release
 
 on:
@@ -82,6 +80,7 @@ jobs:
   #    so no build-time version stamping is needed.
   # ---------------------------------------------------------------------------
   build:
+    name: build
     runs-on: windows-latest
     permissions:
       contents: read
@@ -159,11 +158,12 @@ jobs:
   #    approval-gated `release` environment.
   # ---------------------------------------------------------------------------
   sign:
+    name: sign
     needs: build
     runs-on: windows-latest
     environment: release
     permissions:
-      id-token: write
+      id-token: write # zizmor: ignore[undocumented-permissions] Doppler OIDC reads the signing credentials.
       contents: read
     env:
       # secrets.* cannot be referenced in `if:`; hoist presence to a job-level env
@@ -275,7 +275,7 @@ jobs:
       # runs the publish gate's identical check here.
       - name: Verify signatures
         if: env.HAVE_SIGNING == 'true'
-        uses: ./.github/actions/verify-signatures
+        uses: ./.github/actions/verify-signatures # zizmor: ignore[self-repository]
         with:
           bundle-dir: dist/KeepPressing
           signer-subject-contains: ${{ env.SIGNER_SUBJECT_CONTAINS }}
@@ -296,6 +296,7 @@ jobs:
   # 3) Zip + checksum the signed bundle, attest, and attach to the draft Release.
   # ---------------------------------------------------------------------------
   publish:
+    name: publish
     needs: [build, sign]
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish }}
     runs-on: windows-latest
@@ -333,7 +334,7 @@ jobs:
       # Release, rather than publishing unsigned. Same composite verify the sign job
       # runs (shared, smoke-tested).
       - name: Require the bundle to be signed before publishing
-        uses: ./.github/actions/verify-signatures
+        uses: ./.github/actions/verify-signatures # zizmor: ignore[self-repository]
         with:
           bundle-dir: dist/KeepPressing
           signer-subject-contains: ${{ env.SIGNER_SUBJECT_CONTAINS }}
@@ -359,7 +360,6 @@ jobs:
 
       # Build provenance + SBOM attestations for the published artifacts. Keyless via
       # the workflow's OIDC token (no stored secrets).
-      # Verify: gh attestation verify <zip> --repo P4suta/keep-pressing
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -380,7 +380,7 @@ jobs:
       # tag. `draft` is intentionally omitted so the action publishes after upload; the
       # notes are release-please's, so we don't regenerate them.
       - name: Publish the draft release with the signed assets
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3 # zizmor: ignore[superfluous-actions]
         with:
           tag_name: ${{ env.TAG }}
           files: |

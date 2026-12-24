@@ -47,6 +47,8 @@ Keep both check names required in the main ruleset.
   Tag pushes don't start it.
 - Both signing and publication use the protected `release` environment.
 - Publication verifies the signer, certificate chain, and timestamp before uploading release assets.
+- Verify a downloaded ZIP with `gh attestation verify <zip> --repo 34dipity/keep-pressing`.
+  Version 0.1.0 carries the former account name, so verify it with `--repo P4suta/keep-pressing`.
 
 ## Credential setup
 
