@@ -7,13 +7,9 @@ commit-msg:
     - name: conventional-commit
       run: committed --commit-file {1}
 
-# Runs before `git push`. Sequential (not parallel): both recipes drive dotnet on
-# the same solution, so a shared obj/bin would contend. `just test` builds Debug
-# too, but `just build` first gives the warnings-as-errors quality gate its own
-# clear failure. Nothing is skipped; --no-verify stays forbidden.
 pre-push:
   jobs:
     - name: build
-      run: just build
+      run: case ${OS:-} in Windows_NT) just build ;; *) mise x -- dotnet build KeepPressing.Core ;; esac
     - name: test
-      run: just test
+      run: case ${OS:-} in Windows_NT) just test ;; *) mise x -- dotnet test KeepPressing.Core.Tests -p:PlatformTarget=AnyCPU ;; esac

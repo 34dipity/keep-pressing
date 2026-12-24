@@ -47,5 +47,16 @@ Open `dist/KeepPressing/KeepPressing.exe` to check the complete layout.
 NativeAOT also needs the Visual C++ toolchain.
 
 `mise x -- just setup` also installs the local Git hooks.
+On Windows, a hook runs `just build` and then `just test` before each push.
+The two recipes share their output folders, so the hook runs one after the other.
+A compiler warning already fails the build step.
+On another system, the hook runs these two commands instead:
+
+```sh
+mise x -- dotnet build KeepPressing.Core
+mise x -- dotnet test KeepPressing.Core.Tests -p:PlatformTarget=AnyCPU
+```
+
+They check the portable core without the WinUI app.
 Commits use [Conventional Commits](https://www.conventionalcommits.org/).
 The [release guide](RELEASING.md) covers signed distribution.
