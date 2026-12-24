@@ -48,7 +48,13 @@ Keep both check names required in the main ruleset.
 - Both signing and publication use the protected `release` environment.
 - Publication verifies the signer, certificate chain, and timestamp before uploading release assets.
 - Verify a downloaded ZIP with `gh attestation verify <zip> --repo 34dipity/keep-pressing`.
-  Version 0.1.0 carries the former account name, so verify it with `--repo P4suta/keep-pressing`.
+  The attestation of version 0.1.0 carries the former account name and the repository ID `1268843734`.
+  Verify that version with this command, and accept the ZIP only when each printed line is that ID:
+
+  ```sh
+  gh attestation verify <zip> --repo P4suta/keep-pressing --format json \
+    --jq '.[].verificationResult.signature.certificate.sourceRepositoryIdentifier'
+  ```
 
 ## Credential setup
 
