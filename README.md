@@ -4,7 +4,7 @@ Windows mouse and keyboard automation with global hotkeys.
 
 ## Install
 
-Download the ZIP from the [release page](https://github.com/P4suta/keep-pressing/releases/latest), then unzip the entire folder.
+Download the ZIP from the [release page](https://github.com/34dipity/keep-pressing/releases/latest), then unzip the entire folder.
 Keep the root `KeepPressing.exe` and its `app/` folder together.
 
 ## Use
